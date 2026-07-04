@@ -12,7 +12,7 @@ config :word_quiz,
 
 # Configure the endpoint
 config :word_quiz, WordQuizWeb.Endpoint,
-  url: [host: "localhost"],
+  url: [host: "word-quiz.app"],
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
     formats: [html: WordQuizWeb.ErrorHTML, json: WordQuizWeb.ErrorJSON],
