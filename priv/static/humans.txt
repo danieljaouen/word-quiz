@@ -1,0 +1,7 @@
+/* TEAM */
+Name: Daniel Jaouen
+Email: dcj24@cornell.edu
+
+/* SITE */
+Last update: 2026-07-07
+Language: English

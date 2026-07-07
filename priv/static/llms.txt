@@ -1,0 +1,9 @@
+# Word Quiz
+
+This site was built with the assistance of Claude (claude.ai/claude-code),
+Anthropic's AI assistant, using Elixir, Phoenix LiveView, and Tailwind CSS
+with DaisyUI.
+
+The vocabulary data was curated by Daniel Jaouen. Claude helped design and
+implement the quiz application, including the LiveView interface, part-of-speech
+tagging, and distractor-filtering logic.

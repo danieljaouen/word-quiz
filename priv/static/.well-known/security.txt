@@ -1,0 +1,4 @@
+Contact: mailto:dcj24@cornell.edu
+Expires: 2027-07-04T04:00:00.000Z
+Preferred-Languages: en
+Canonical: https://word-quiz.app/.well-known/security.txt
