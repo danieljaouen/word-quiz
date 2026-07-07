@@ -94,7 +94,7 @@ defmodule WordQuizWeb.QuizLive do
             </svg>
             <div>
               <h1 class="text-2xl font-bold text-white tracking-tight">Word Quiz</h1>
-              <p class="text-purple-200 text-xs">Test your vocabulary</p>
+              <p class="text-purple-200 text-xs">Vocabulary prep for SAT, GRE, GMAT &amp; more</p>
             </div>
           </div>
           <div class="text-right">
