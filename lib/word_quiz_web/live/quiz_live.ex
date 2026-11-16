@@ -3,18 +3,32 @@ defmodule WordQuizWeb.QuizLive do
 
   alias WordQuiz.Words
 
+  # Every question shown is kept in `history` (index => %{question, selected}) and
+  # addressed by the `?q=` URL param, so the browser's back/forward buttons step
+  # through past questions. Revisited questions are read-only: the score counts
+  # each question once, when it is first answered.
   def mount(_params, _session, socket) do
-    question = Words.random_question()
-
     {:ok,
      assign(socket,
-       question: question,
-       selected: nil,
-       answered: false,
+       history: %{0 => %{question: Words.random_question(), selected: nil}},
+       index: 0,
        correct_count: 0,
        total_count: 0,
        page_title: "Word Quiz"
      )}
+  end
+
+  def handle_params(params, _uri, socket) do
+    last = map_size(socket.assigns.history) - 1
+
+    case Integer.parse(Map.get(params, "q", "0")) do
+      {index, ""} when index in 0..last//1 ->
+        {:noreply, show_question(socket, index)}
+
+      _ ->
+        # Unknown index (e.g. after a reload, which starts a fresh quiz)
+        {:noreply, push_patch(socket, to: question_path(last), replace: true)}
+    end
   end
 
   def handle_event("answer", %{"option" => option_text}, socket) do
@@ -23,25 +37,47 @@ defmodule WordQuizWeb.QuizLive do
     else
       option = Enum.find(socket.assigns.question.options, &(&1.text == option_text))
       is_correct = option != nil && option.is_correct
+      index = socket.assigns.index
 
-      {:noreply,
-       assign(socket,
-         selected: option_text,
-         answered: true,
-         correct_count: socket.assigns.correct_count + if(is_correct, do: 1, else: 0),
-         total_count: socket.assigns.total_count + 1
-       )}
+      socket =
+        socket
+        |> update(:history, &put_in(&1, [index, :selected], option_text))
+        |> assign(
+          correct_count: socket.assigns.correct_count + if(is_correct, do: 1, else: 0),
+          total_count: socket.assigns.total_count + 1
+        )
+
+      {:noreply, show_question(socket, index)}
     end
   end
 
   def handle_event("next", _params, socket) do
-    {:noreply,
-     assign(socket,
-       question: Words.random_question(),
-       selected: nil,
-       answered: false
-     )}
+    next = socket.assigns.index + 1
+
+    socket =
+      if Map.has_key?(socket.assigns.history, next) do
+        socket
+      else
+        update(socket, :history, &Map.put(&1, next, %{question: Words.random_question(), selected: nil}))
+      end
+
+    {:noreply, push_patch(socket, to: question_path(next))}
   end
+
+  defp show_question(socket, index) do
+    %{question: question, selected: selected} = Map.fetch!(socket.assigns.history, index)
+
+    assign(socket,
+      index: index,
+      question: question,
+      selected: selected,
+      answered: selected != nil,
+      reviewing: index < map_size(socket.assigns.history) - 1
+    )
+  end
+
+  defp question_path(0), do: ~p"/"
+  defp question_path(index), do: ~p"/?#{[q: index]}"
 
   defp option_class(option, selected, answered) do
     base = "btn btn-lg w-full text-left h-auto min-h-16 py-3 px-4 whitespace-normal text-wrap justify-start font-normal leading-snug"
@@ -128,6 +164,12 @@ defmodule WordQuizWeb.QuizLive do
             />
           </div>
         </div>
+
+        <%= if @reviewing do %>
+          <div class="text-xs text-base-content/60 mb-2">
+            Reviewing question {@index + 1} of {map_size(@history)}
+          </div>
+        <% end %>
 
         <%!-- Question card --%>
         <div class="card bg-base-200 shadow-xl mb-6">
