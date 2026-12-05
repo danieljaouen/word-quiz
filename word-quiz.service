@@ -1,0 +1,11 @@
+[Unit]
+Description=word-quiz (Phoenix)
+
+[Service]
+ExecStart=mix phx.server
+WorkingDirectory=/srv/word-quiz
+User=www-data
+Restart=on-failure
+Environment=MIX_ENV=prod PORT=4000 PHX_HOST=myapp.example.com
+Environment=DATABASE_URL=ecto://myapp:SECRET@localhost/myapp_prod
+Environment=SECRET_KEY_BASE=PASTE_IT_HERE
