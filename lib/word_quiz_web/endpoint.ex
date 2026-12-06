@@ -45,6 +45,7 @@ defmodule WordQuizWeb.Endpoint do
 
   plug Plug.MethodOverride
   plug Plug.Head
+  plug Plug.RewriteOn, [:x_forwarded_for, :x_forwarded_host, :x_forwarded_port, :x_forwarded_proto]
   plug Plug.Session, @session_options
   plug WordQuizWeb.Router
 end

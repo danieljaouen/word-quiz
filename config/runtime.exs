@@ -21,7 +21,10 @@ if System.get_env("PHX_SERVER") do
 end
 
 config :word_quiz, WordQuizWeb.Endpoint,
-  http: [port: String.to_integer(System.get_env("PORT", "4000"))]
+  http: [ip: {127, 0, 0, 1},
+         port: String.to_integer(System.get_env("PORT", "4000"))],
+  url: [host: "word-quiz.app", scheme: "https", port: 443],
+  check_origin: ["https://word-quiz.app"]
 
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.
