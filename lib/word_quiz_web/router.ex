@@ -19,6 +19,7 @@ defmodule WordQuizWeb.Router do
 
     live_session :default, session: {WordQuizWeb.ClientIp, :session, []} do
       live "/", QuizLive
+      live "/about", AboutLive
     end
   end
 

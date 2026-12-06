@@ -332,6 +332,10 @@ defmodule WordQuizWeb.QuizLive do
           </div>
         <% end %>
       </main>
+
+      <footer class="mx-auto max-w-3xl px-4 pb-8 text-center text-sm text-base-content/60">
+        <.link navigate={~p"/about"} class="link link-hover">About Word Quiz</.link>
+      </footer>
     </div>
     """
   end
