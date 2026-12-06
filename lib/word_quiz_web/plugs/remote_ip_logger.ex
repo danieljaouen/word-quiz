@@ -2,9 +2,9 @@ defmodule WordQuizWeb.Plugs.RemoteIpLogger do
   @moduledoc """
   Adds the client's IP address to the Logger metadata as `:remote_ip`.
 
-  Must run after `Plug.RewriteOn` (with `:x_forwarded_for`) so that
-  `conn.remote_ip` holds the original client IP from the
-  `X-Forwarded-For` header rather than the proxy's address.
+  Must run after `Plug.RewriteOn` (with `{:remote_ip, "cf-connecting-ip"}`)
+  so that `conn.remote_ip` holds the original client IP from Cloudflare's
+  `CF-Connecting-IP` header rather than the proxy's address.
   """
   @behaviour Plug
 
