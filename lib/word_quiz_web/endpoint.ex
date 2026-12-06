@@ -37,9 +37,10 @@ defmodule WordQuizWeb.Endpoint do
 
   # Rewrite conn.remote_ip from Cloudflare's CF-Connecting-IP header (and
   # host/port/scheme from the X-Forwarded-* headers set by the reverse proxy),
-  # then put the client IP in the Logger metadata. This runs before
-  # Plug.Telemetry so Phoenix's request log lines include it.
-  plug Plug.RewriteOn, [
+  # believed only from a proxy on this machine or a private network, then put
+  # the client IP in the Logger metadata. This runs before Plug.Telemetry so
+  # Phoenix's request log lines include it.
+  plug WordQuizWeb.Plugs.TrustedProxy, [
     {:remote_ip, "cf-connecting-ip"},
     :x_forwarded_host,
     :x_forwarded_port,
