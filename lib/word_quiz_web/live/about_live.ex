@@ -59,9 +59,10 @@ defmodule WordQuizWeb.AboutLive do
                 href="https://github.com/danieljaouen"
                 class="link link-primary"
               >GitHub</a>,
-              including the source of
-              <a href="https://github.com/danieljaouen/word-quiz" class="link link-primary">Word Quiz</a>
-              and <a href="https://github.com/danieljaouen/lepton" class="link link-primary">Lepton</a>.
+              including the source of <a
+                href="https://github.com/danieljaouen/lepton"
+                class="link link-primary"
+              >Lepton</a>.
             </p>
             <p>
               Questions or feedback? Email <a
