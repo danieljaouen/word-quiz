@@ -35,6 +35,18 @@ defmodule WordQuizWeb.Endpoint do
     plug Phoenix.CodeReloader
   end
 
+  # Rewrite conn.remote_ip (etc.) from the X-Forwarded-* headers set by the
+  # reverse proxy, and put the client IP in the Logger metadata. This runs
+  # before Plug.Telemetry so Phoenix's request log lines include it.
+  plug Plug.RewriteOn, [
+    :x_forwarded_for,
+    :x_forwarded_host,
+    :x_forwarded_port,
+    :x_forwarded_proto
+  ]
+
+  plug WordQuizWeb.Plugs.RemoteIpLogger
+
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
@@ -45,7 +57,6 @@ defmodule WordQuizWeb.Endpoint do
 
   plug Plug.MethodOverride
   plug Plug.Head
-  plug Plug.RewriteOn, [:x_forwarded_for, :x_forwarded_host, :x_forwarded_port, :x_forwarded_proto]
   plug Plug.Session, @session_options
   plug WordQuizWeb.Router
 end
