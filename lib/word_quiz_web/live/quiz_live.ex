@@ -7,9 +7,11 @@ defmodule WordQuizWeb.QuizLive do
   # addressed by the `?q=` URL param, so the browser's back/forward buttons step
   # through past questions. Revisited questions are read-only: the score counts
   # each question once, when it is first answered.
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     {:ok,
      assign(socket,
+       client_ip: Map.get(session, "client_ip", "unknown"),
+       rate_limited: false,
        history: %{0 => %{question: Words.random_question(), selected: nil}},
        index: 0,
        correct_count: 0,
@@ -32,22 +34,15 @@ defmodule WordQuizWeb.QuizLive do
   end
 
   def handle_event("answer", %{"option" => option_text}, socket) do
-    if socket.assigns.answered do
-      {:noreply, socket}
-    else
-      option = Enum.find(socket.assigns.question.options, &(&1.text == option_text))
-      is_correct = option != nil && option.is_correct
-      index = socket.assigns.index
+    cond do
+      socket.assigns.answered ->
+        {:noreply, socket}
 
-      socket =
-        socket
-        |> update(:history, &put_in(&1, [index, :selected], option_text))
-        |> assign(
-          correct_count: socket.assigns.correct_count + if(is_correct, do: 1, else: 0),
-          total_count: socket.assigns.total_count + 1
-        )
+      WordQuiz.RateLimit.check_answer(socket.assigns.client_ip) != :ok ->
+        {:noreply, assign(socket, rate_limited: true)}
 
-      {:noreply, show_question(socket, index)}
+      true ->
+        {:noreply, record_answer(socket, option_text)}
     end
   end
 
@@ -58,10 +53,29 @@ defmodule WordQuizWeb.QuizLive do
       if Map.has_key?(socket.assigns.history, next) do
         socket
       else
-        update(socket, :history, &Map.put(&1, next, %{question: Words.random_question(), selected: nil}))
+        update(
+          socket,
+          :history,
+          &Map.put(&1, next, %{question: Words.random_question(), selected: nil})
+        )
       end
 
     {:noreply, push_patch(socket, to: question_path(next))}
+  end
+
+  defp record_answer(socket, option_text) do
+    option = Enum.find(socket.assigns.question.options, &(&1.text == option_text))
+    is_correct = option != nil && option.is_correct
+    index = socket.assigns.index
+
+    socket
+    |> update(:history, &put_in(&1, [index, :selected], option_text))
+    |> assign(
+      rate_limited: false,
+      correct_count: socket.assigns.correct_count + if(is_correct, do: 1, else: 0),
+      total_count: socket.assigns.total_count + 1
+    )
+    |> show_question(index)
   end
 
   defp show_question(socket, index) do
@@ -80,7 +94,8 @@ defmodule WordQuizWeb.QuizLive do
   defp question_path(index), do: ~p"/?#{[q: index]}"
 
   defp option_class(option, selected, answered) do
-    base = "btn btn-lg w-full text-left h-auto min-h-16 py-3 px-4 whitespace-normal text-wrap justify-start font-normal leading-snug"
+    base =
+      "btn btn-lg w-full text-left h-auto min-h-16 py-3 px-4 whitespace-normal text-wrap justify-start font-normal leading-snug"
 
     cond do
       not answered ->
@@ -101,6 +116,7 @@ defmodule WordQuizWeb.QuizLive do
 
   defp score_color(correct, total) do
     pct = correct / total
+
     cond do
       pct >= 0.8 -> "text-success"
       pct >= 0.6 -> "text-warning"
@@ -115,18 +131,95 @@ defmodule WordQuizWeb.QuizLive do
       <header class="w-full bg-gradient-to-r from-violet-700 via-purple-700 to-indigo-700 shadow-lg">
         <div class="mx-auto max-w-3xl px-4 py-5 flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-10 h-10 shrink-0" aria-hidden="true">
-              <rect width="48" height="48" rx="8" fill="rgba(255,255,255,0.15)"/>
-              <path d="M8 12 Q8 10 10 10 L22 10 Q24 10 24 12 L24 36 Q24 38 22 38 L10 38 Q8 38 8 36 Z" fill="white" opacity="0.9"/>
-              <path d="M40 12 Q40 10 38 10 L26 10 Q24 10 24 12 L24 36 Q24 38 26 38 L38 38 Q40 38 40 36 Z" fill="white" opacity="0.7"/>
-              <line x1="12" y1="16" x2="20" y2="16" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="12" y1="20" x2="20" y2="20" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="12" y1="24" x2="20" y2="24" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="12" y1="28" x2="20" y2="28" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="28" y1="16" x2="36" y2="16" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="28" y1="20" x2="36" y2="20" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="28" y1="24" x2="36" y2="24" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="28" y1="28" x2="36" y2="28" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round"/>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 48 48"
+              class="w-10 h-10 shrink-0"
+              aria-hidden="true"
+            >
+              <rect width="48" height="48" rx="8" fill="rgba(255,255,255,0.15)" />
+              <path
+                d="M8 12 Q8 10 10 10 L22 10 Q24 10 24 12 L24 36 Q24 38 22 38 L10 38 Q8 38 8 36 Z"
+                fill="white"
+                opacity="0.9"
+              />
+              <path
+                d="M40 12 Q40 10 38 10 L26 10 Q24 10 24 12 L24 36 Q24 38 26 38 L38 38 Q40 38 40 36 Z"
+                fill="white"
+                opacity="0.7"
+              />
+              <line
+                x1="12"
+                y1="16"
+                x2="20"
+                y2="16"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="12"
+                y1="20"
+                x2="20"
+                y2="20"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="12"
+                y1="24"
+                x2="20"
+                y2="24"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="12"
+                y1="28"
+                x2="20"
+                y2="28"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="28"
+                y1="16"
+                x2="36"
+                y2="16"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="28"
+                y1="20"
+                x2="36"
+                y2="20"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="28"
+                y1="24"
+                x2="36"
+                y2="24"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="28"
+                y1="28"
+                x2="36"
+                y2="28"
+                stroke="#7c3aed"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
             </svg>
             <div>
               <h1 class="text-2xl font-bold text-white tracking-tight">Word Quiz</h1>
@@ -134,7 +227,10 @@ defmodule WordQuizWeb.QuizLive do
             </div>
           </div>
           <div class="text-right">
-            <div class={"text-3xl font-bold #{score_color(@correct_count, @total_count)}"} style="color: white;">
+            <div
+              class={"text-3xl font-bold #{score_color(@correct_count, @total_count)}"}
+              style="color: white;"
+            >
               <span class="text-white">{@correct_count}</span><span class="text-purple-300 text-xl"> / {@total_count}</span>
             </div>
             <div class="text-purple-200 text-xs">correct</div>
@@ -144,7 +240,6 @@ defmodule WordQuizWeb.QuizLive do
 
       <%!-- Quiz area --%>
       <main class="mx-auto max-w-3xl px-4 py-8">
-
         <%!-- Score progress bar --%>
         <div class="mb-6">
           <div class="flex justify-between text-sm text-base-content/60 mb-1">
@@ -194,6 +289,12 @@ defmodule WordQuizWeb.QuizLive do
           </div>
         </div>
 
+        <%= if @rate_limited do %>
+          <div id="rate-limit-notice" role="alert" class="alert alert-warning mb-4">
+            You're answering too quickly. Please wait a moment and try again.
+          </div>
+        <% end %>
+
         <%!-- Options --%>
         <div class="grid grid-cols-1 gap-3 mb-6">
           <%= for option <- @question.options do %>
@@ -221,7 +322,8 @@ defmodule WordQuizWeb.QuizLive do
               <%= if Enum.find(@question.options, &(&1.text == @selected && &1.is_correct)) do %>
                 Correct!
               <% else %>
-                The correct answer was: <span class="italic">{Enum.find(@question.options, &(&1.is_correct)).text}</span>
+                The correct answer was:
+                <span class="italic">{Enum.find(@question.options, & &1.is_correct).text}</span>
               <% end %>
             </div>
             <button class="btn btn-primary" phx-click="next">
@@ -229,7 +331,6 @@ defmodule WordQuizWeb.QuizLive do
             </button>
           </div>
         <% end %>
-
       </main>
     </div>
     """

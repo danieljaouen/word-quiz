@@ -11,6 +11,7 @@ defmodule WordQuiz.Application do
       WordQuizWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:word_quiz, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: WordQuiz.PubSub},
+      {WordQuiz.RateLimit, clean_period: :timer.minutes(1)},
       # Start a worker by calling: WordQuiz.Worker.start_link(arg)
       # {WordQuiz.Worker, arg},
       # Start to serve requests, typically the last entry

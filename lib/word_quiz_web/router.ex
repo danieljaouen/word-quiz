@@ -17,7 +17,9 @@ defmodule WordQuizWeb.Router do
   scope "/", WordQuizWeb do
     pipe_through :browser
 
-    live "/", QuizLive
+    live_session :default, session: {WordQuizWeb.ClientIp, :session, []} do
+      live "/", QuizLive
+    end
   end
 
   # Other scopes may use custom stacks.
