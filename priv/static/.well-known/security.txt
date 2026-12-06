@@ -1,4 +1,35 @@
-Contact: mailto:dcj24@cornell.edu
-Expires: 2027-07-04T04:00:00.000Z
+# Security contact for word-quiz.app (RFC 9116).
+#
+# Found a vulnerability? Please email the address below with a description
+# and the steps to reproduce it. Please don't test in ways that degrade the
+# site for others (no denial-of-service or high-volume scanning), and give
+# a reasonable time to fix an issue before disclosing it publicly.
+
+Contact: mailto:daniel@danieljaouen.com
+Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://word-quiz.app/.well-known/security.txt
+
+# Security overview
+#
+# - Accounts and data: there are none. The quiz has no sign-up, no
+#   passwords and no database; its only cookie is Phoenix's signed
+#   session cookie. Nothing a visitor does is stored beyond the request.
+#
+# - Transport: Cloudflare serves the site over HTTPS only (HSTS on).
+#   It reaches the machine through a Cloudflare Tunnel, an outbound
+#   connection from cloudflared, so no port is opened to the internet.
+#
+# - Web server: Lepton's httpd (https://trylepton.app/docs/web.html)
+#   sits in front of the app. It limits request sizes and times, limits
+#   requests per client address, bans addresses that keep making failing
+#   requests, and believes CF-Connecting-IP / X-Forwarded-For only from
+#   the tunnel on this machine.
+#
+# - Application: a Phoenix LiveView app, listening only on 127.0.0.1,
+#   running as an unprivileged account under Lepton's service manager.
+#   It sends Phoenix's secure browser headers, checks the origin of its
+#   WebSocket connections, and rate-limits answers per client address.
+#
+# - Dependencies are kept up to date and checked against published
+#   security advisories.
