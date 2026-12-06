@@ -18,7 +18,8 @@ defmodule WordQuizWeb do
   """
 
   def static_paths,
-    do: ~w(assets fonts images favicon.ico ads.txt robots.txt humans.txt llms.txt .well-known)
+    do:
+      ~w(assets fonts images favicon.ico apple-touch-icon.png apple-touch-icon-precomposed.png ads.txt robots.txt humans.txt llms.txt .well-known)
 
   def router do
     quote do
