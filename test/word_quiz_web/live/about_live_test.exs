@@ -7,6 +7,7 @@ defmodule WordQuizWeb.AboutLiveTest do
     html = conn |> get(~p"/about") |> html_response(200)
 
     assert html =~ "Daniel Jaouen"
+    assert html =~ "mailto:daniel@danieljaouen.com"
     assert html =~ "https://trylepton.app/"
     assert html =~ "How this site is hosted"
     assert html =~ "Cloudflare Tunnel"

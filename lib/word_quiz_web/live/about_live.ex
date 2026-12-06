@@ -63,6 +63,12 @@ defmodule WordQuizWeb.AboutLive do
               <a href="https://github.com/danieljaouen/word-quiz" class="link link-primary">Word Quiz</a>
               and <a href="https://github.com/danieljaouen/lepton" class="link link-primary">Lepton</a>.
             </p>
+            <p>
+              Questions or feedback? Email <a
+                href="mailto:daniel@danieljaouen.com"
+                class="link link-primary"
+              >daniel@danieljaouen.com</a>.
+            </p>
           </div>
         </section>
 
@@ -108,8 +114,8 @@ defmodule WordQuizWeb.AboutLive do
                 is a <a href="https://www.cloudflare.com/products/tunnel/" class="link link-primary">Cloudflare Tunnel</a>.
                 Its connector, <code>cloudflared</code>, runs in a Docker container on Lepton
                 and connects out to Cloudflare. Cloudflare serves the site over HTTPS and
-                passes each visit through that connection, so the machine never has to
-                accept connections from the internet itself.
+                passes visits through that connection, so the machine doesn't need to
+                expose the app to the internet directly.
               </li>
             </ul>
             <p>
