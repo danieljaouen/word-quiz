@@ -33,10 +33,14 @@ defmodule Mix.Tasks.FixErlangBeams do
           poller_include = Path.join(["deps", "telemetry_poller", "src"])
 
           args = [
-            "-I", include_dir,
-            "-I", telemetry_include,
-            "-I", poller_include,
-            "-o", ebin_dir,
+            "-I",
+            include_dir,
+            "-I",
+            telemetry_include,
+            "-I",
+            poller_include,
+            "-o",
+            ebin_dir,
             src
           ]
 
