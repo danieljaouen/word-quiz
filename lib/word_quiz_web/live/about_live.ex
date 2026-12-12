@@ -55,6 +55,12 @@ defmodule WordQuizWeb.AboutLive do
               system this site runs on. The vocabulary was curated by Daniel.
             </p>
             <p>
+              More about Daniel and Daniel's other projects at <a
+                href="https://danieljaouen.com/"
+                class="link link-primary"
+              >danieljaouen.com</a>.
+            </p>
+            <p>
               Find Daniel's work on <a
                 href="https://github.com/danieljaouen"
                 class="link link-primary"
